@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: validate examples against schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm init -y
+      - run: npm install --no-save ajv@^8 ajv-formats@^3
+      - name: Validate every examples/**/manifest.json against evidence-bundle.schema.json
+        run: |
+          node --input-type=module -e "
+            import { readFileSync, readdirSync, statSync } from 'node:fs';
+            import { join } from 'node:path';
+            import Ajv from 'ajv/dist/2020.js';
+            import addFormats from 'ajv-formats';
+
+            const schema = JSON.parse(readFileSync('evidence-bundle.schema.json', 'utf8'));
+            const ajv = new Ajv({ allErrors: true, strict: false });
+            addFormats(ajv);
+            const validate = ajv.compile(schema);
+
+            const root = 'examples';
+            let total = 0;
+            let failed = 0;
+            const walk = (dir) => {
+              for (const entry of readdirSync(dir)) {
+                const full = join(dir, entry);
+                if (statSync(full).isDirectory()) { walk(full); continue; }
+                if (!full.endsWith('manifest.json')) continue;
+                total += 1;
+                const doc = JSON.parse(readFileSync(full, 'utf8'));
+                if (!validate(doc)) {
+                  failed += 1;
+                  console.error('❌', full);
+                  for (const err of validate.errors ?? []) {
+                    console.error('   ', err.instancePath || '(root)', err.message);
+                  }
+                } else {
+                  console.log('✅', full);
+                }
+              }
+            };
+            walk(root);
+            console.log(\`\${total - failed}/\${total} valid\`);
+            if (failed > 0) process.exit(1);
+          "

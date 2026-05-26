@@ -1,0 +1,53 @@
+{
+  "evidence_bundle_version": "0.1",
+  "bundle": {
+    "id": "rag-trace-abc123",
+    "subject": "Q4 vendor diligence RAG answer",
+    "purpose": "rag-citation-pack",
+    "created_at": "2026-05-27T08:00:00Z",
+    "creator": "research-assistant@1.1.0",
+    "labels": { "answer_id": "ans-9d2a", "tenant": "acme" }
+  },
+  "items": [
+    {
+      "id": "source-policy",
+      "path": "content/vendor-policy-v3.pdf",
+      "media_type": "application/pdf",
+      "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "size_bytes": 184320,
+      "source_uri": "https://acme.example.com/policies/v3.pdf",
+      "retrieved_at": "2026-05-27T07:55:01Z",
+      "description": "Vendor's stated AI-use policy, version 3."
+    },
+    {
+      "id": "source-contract-page-12",
+      "path": "content/contract-page-12.png",
+      "media_type": "image/png",
+      "sha256": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+      "size_bytes": 312456,
+      "source_uri": "https://acme.example.com/contracts/2026/sl.pdf#page=12",
+      "retrieved_at": "2026-05-27T07:55:03Z",
+      "description": "Renderable image of the SLA page cited in the answer."
+    },
+    {
+      "id": "answer-summary",
+      "path": "content/answer-summary.md",
+      "media_type": "text/markdown",
+      "sha256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+      "size_bytes": 1842,
+      "description": "Verbatim text the model returned to the operator."
+    }
+  ],
+  "relationships": [
+    { "subject": "answer-summary", "predicate": "cites", "object": "source-policy" },
+    { "subject": "answer-summary", "predicate": "cites", "object": "source-contract-page-12" },
+    { "subject": "answer-summary", "predicate": "summarizes", "object": "source-policy" }
+  ],
+  "provenance": {
+    "agent_card_uri": "https://example.com/agents/research-assistant.v1.1.0.json",
+    "prompt_provenance_uri": "https://example.com/prompts/procurement-assistant/v1.1.0.json",
+    "otel_trace_id": "5b8aa5a2d2c872e8321cf37308d69df2",
+    "model": "gpt-4o-mini",
+    "retrieval_query": "Does ACME's vendor policy permit fine-tuning on customer data?"
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mizcausevic-dev/evidence-bundle-spec/blob/main/evidence-bundle.schema.json",
+  "title": "Evidence Bundle Manifest",
+  "description": "Schema for an evidence-bundle manifest.json — the index of a portable evidence packet (citations, audit excerpts, signed disclosures, RAG sources) shipped between systems.",
+  "type": "object",
+  "required": ["evidence_bundle_version", "bundle", "items"],
+  "additionalProperties": false,
+
+  "properties": {
+    "evidence_bundle_version": { "type": "string", "const": "0.1" },
+    "bundle": { "$ref": "#/$defs/Bundle" },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/Item" }
+    },
+    "relationships": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Relationship" }
+    },
+    "provenance": { "$ref": "#/$defs/Provenance" },
+    "signature": { "$ref": "#/$defs/Signature" }
+  },
+
+  "$defs": {
+    "Bundle": {
+      "type": "object",
+      "required": ["id", "subject", "created_at", "creator"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$" },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable subject of the bundle (e.g. 'audit-2026-Q2', 'rag-trace-abc123')."
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "rag-citation-pack",
+            "audit-evidence",
+            "compliance-disclosure",
+            "incident-response",
+            "due-diligence",
+            "regulatory-submission",
+            "other"
+          ]
+        },
+        "created_at": { "type": "string", "format": "date-time" },
+        "creator": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the system or person that assembled the bundle."
+        },
+        "expires_at": { "type": "string", "format": "date-time" },
+        "labels": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "Free-form key/value labels for indexing."
+        }
+      }
+    },
+
+    "Item": {
+      "type": "object",
+      "required": ["id", "path", "media_type", "sha256", "size_bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$" },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^content/.+",
+          "description": "Relative path inside the bundle. Must start with 'content/'."
+        },
+        "media_type": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "source_uri": { "type": "string", "format": "uri" },
+        "retrieved_at": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" },
+        "labels": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+
+    "Relationship": {
+      "type": "object",
+      "required": ["subject", "predicate", "object"],
+      "additionalProperties": false,
+      "properties": {
+        "subject": { "type": "string", "description": "An item id from `items[]`." },
+        "predicate": {
+          "type": "string",
+          "enum": ["cites", "supersedes", "derived-from", "contradicts", "summarizes", "redaction-of"]
+        },
+        "object": { "type": "string", "description": "Another item id from `items[]` or an external URI." },
+        "note": { "type": "string" }
+      }
+    },
+
+    "Provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "agent_card_uri": { "type": "string", "format": "uri" },
+        "tool_card_uri": { "type": "string", "format": "uri" },
+        "prompt_provenance_uri": { "type": "string", "format": "uri" },
+        "otel_trace_id": { "type": "string", "pattern": "^[a-f0-9]{32}$" },
+        "model": { "type": "string" },
+        "retrieval_query": { "type": "string" }
+      }
+    },
+
+    "Signature": {
+      "type": "object",
+      "required": ["algorithm", "signer", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": { "type": "string", "enum": ["ed25519", "bls12-381-aggregate"] },
+        "signer": { "type": "string", "minLength": 1 },
+        "value": { "type": "string", "minLength": 1, "description": "base64-encoded signature over the canonical-JSON form of the manifest minus this field." },
+        "signed_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

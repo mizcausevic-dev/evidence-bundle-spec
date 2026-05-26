@@ -1,0 +1,49 @@
+{
+  "evidence_bundle_version": "0.1",
+  "bundle": {
+    "id": "soc2-2026-q2-section-cc7",
+    "subject": "Vendor SOC2 CC7 evidence response",
+    "purpose": "compliance-disclosure",
+    "created_at": "2026-05-27T08:00:00Z",
+    "creator": "compliance-bot@2.0.0",
+    "expires_at": "2027-05-27T00:00:00Z",
+    "labels": { "control_family": "CC7", "auditor": "Sample Auditors LLP" }
+  },
+  "items": [
+    {
+      "id": "ir-runbook",
+      "path": "content/ir-runbook-v4.md",
+      "media_type": "text/markdown",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size_bytes": 5120
+    },
+    {
+      "id": "ir-runbook-v3-archive",
+      "path": "content/ir-runbook-v3-archive.md",
+      "media_type": "text/markdown",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "size_bytes": 4992
+    },
+    {
+      "id": "post-mortem-2026-04-18",
+      "path": "content/post-mortem-2026-04-18.md",
+      "media_type": "text/markdown",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "size_bytes": 7104
+    }
+  ],
+  "relationships": [
+    { "subject": "ir-runbook", "predicate": "supersedes", "object": "ir-runbook-v3-archive" },
+    {
+      "subject": "post-mortem-2026-04-18",
+      "predicate": "cites",
+      "object": "ir-runbook"
+    }
+  ],
+  "signature": {
+    "algorithm": "ed25519",
+    "signer": "compliance-bot@kineticgain.com",
+    "value": "base64-encoded-signature-placeholder",
+    "signed_at": "2026-05-27T08:00:00Z"
+  }
+}
