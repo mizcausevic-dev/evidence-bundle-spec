@@ -1,10 +1,8 @@
 version: 2
 updates:
-  - package-ecosystem: npm
-    directory: "/"
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+  # This repo is a spec/docs surface with no package.json or other npm
+  # manifest — dropped the npm ecosystem entry to stop Dependabot from
+  # failing weekly with "/package.json not found".
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
