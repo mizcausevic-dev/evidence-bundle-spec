@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/mizcausevic-dev/evidence-bundle-spec/blob/main/evidence-bundle.schema.json",
+  "$id": "https://kineticgain.com/protocol/evidence-bundle.schema.json",
   "title": "Evidence Bundle Manifest",
   "description": "Schema for an evidence-bundle manifest.json — the index of a portable evidence packet (citations, audit excerpts, signed disclosures, RAG sources) shipped between systems.",
   "type": "object",
